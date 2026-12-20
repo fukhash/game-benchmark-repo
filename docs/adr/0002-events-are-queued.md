@@ -1,0 +1,3 @@
+# Events run at once at top level, nested events queue
+
+A top-level `events.emit` runs its handlers at once, because callers (and the old event test) expect the effect before the call returns. An event emitted from inside a handler is added to a FIFO queue on the bus. The queue drains after the current handler pass ends, inside the same **tick**. A handler that emits an event appends to the tail, so nested events never run inside another handler. A limit on events processed in one drain stops an infinite loop: when the limit is hit, the bus drops the rest and sets an overflow flag. Handlers can be added and removed at any time; removal during a drain does not break the current pass.

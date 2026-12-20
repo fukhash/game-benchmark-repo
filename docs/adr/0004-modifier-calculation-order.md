@@ -1,0 +1,3 @@
+# One calculation order for all modifiers
+
+Every stat value passes through one shared function: start with the base value; add all flat modifiers; add the sum of additive percent modifiers applied to the base (a value of 0.5 adds half the base); multiply by each multiplicative modifier in list order (a value of 2 doubles the value, a value of 0.5 halves it); then clamp to a minimum of zero. Conditional modifiers join the layer of their kind while their condition is true, and temporary modifiers are removed when time reaches their expiry time. All systems call this function, so damage, cooldown, speed and enemy stats never duplicate the math.

@@ -1,0 +1,3 @@
+# Status effect refresh resets tick age
+
+When a status effect is applied again to an enemy, it adds one stack up to the limit, resets the remaining duration to full duration times resistance, and resets the effect age and next tick time. All stacks of one effect share one duration and expire together. A periodic tick that lands exactly at expiry still deals damage before the effect is removed. Slow and Vulnerability are temporary modifiers on the enemy, not separate damage rules, so they use the same modifier calculation as every other stat. The alternative, per-stack independent durations, was rejected because it multiplies state and makes expiry ambiguous.

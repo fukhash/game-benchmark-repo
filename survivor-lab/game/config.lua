@@ -1,1 +1,20 @@
-return {duration=600, dt=0.25, arena=30, player={hp=100,speed=5}, weapon={damage=12,interval=0.8,range=9}, enemy={hp=18,speed=1.5,damage=5,xp=4}, spawn_interval=2, xp_base=12}
+return {
+  duration=600,
+  dt=0.25,
+  arena=30,
+  player={hp=100,speed=5},
+  weapons={
+    bolt={name='Bolt',kind='projectile',damage=12,interval=0.8,range=9},
+    blast={name='Blast',kind='area',damage=8,interval=1.2,range=8,radius=3},
+  },
+  enemy={hp=18,speed=1.5,damage=5,xp=4},
+  spawn_interval=2,
+  xp_base=12,
+  status={
+    poison={duration=4,tick_interval=1,damage_per_stack=2,max_stacks=5},
+    burn={duration=3,tick_interval=0.5,damage_per_stack=1.5,max_stacks=3},
+    slow={duration=2,amount=0.15,max_stacks=2},
+    vulnerability={duration=3,amount=0.1,max_stacks=2},
+  },
+  event_limit=1000,
+}
