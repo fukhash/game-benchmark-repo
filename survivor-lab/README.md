@@ -145,7 +145,7 @@ Run from the `survivor-lab` folder:
 lua tests/run.lua
 ```
 
-The suite keeps the 9 original tests unchanged and adds tests for the RNG state, event removal, nested event order, the event loop guard, full-state determinism, state isolation, modifier order, conditions, removal and expiry, player stats, weapon independence, cooldowns, targeting, Bolt and Blast damage, damage order, acquisition order, and status stacking, refresh, ticks, modifiers, resistance, processing order and integration in a step.
+The suite keeps the 9 original tests unchanged and adds 25 tests for the RNG state, event removal, nested event order, the event loop guard, full-state determinism, state isolation, modifier order, conditions, removal and expiry, player stats, weapon independence, cooldowns, targeting, Bolt and Blast damage, damage order, acquisition order, and status stacking, refresh, Poison and Burn ticks, modifiers, resistance, processing order, integration in a step, and dead enemies not acting.
 
 Tested with Lua 5.1, Lua 5.5.1 and LuaJIT 2.1. Lua 5.4 was not installed on the development machine.
 

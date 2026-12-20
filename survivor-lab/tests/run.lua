@@ -13,7 +13,6 @@ test('simulation reproducible',function() local a,b=sim.new(42),sim.new(42); for
 
 local modifiers=require('game.modifiers'); local status_effects=require('game.status_effects'); local weapons=require('game.weapons')
 local function close(a,b) assert(math.abs(a-b)<1e-9,tostring(a)..' ~= '..tostring(b)) end
-local function copy(t) local r={}; for k,v in pairs(t) do r[k]=type(v)=='table' and copy(v) or v end; return r end
 local function dump(v)
  local tv=type(v)
  if tv=='table' then
@@ -77,7 +76,6 @@ test('modifier calculation order',function()
  modifiers.add(set,{stat='dmg',kind='mul',value=1.5})
  modifiers.add(set,{stat='other',kind='flat',value=100})
  close(modifiers.value(10,set,'dmg'),60)
- eq(modifiers.value(1,set,'dmg')+0,modifiers.value(1,set,'dmg'))
  local neg=modifiers.new(); modifiers.add(neg,{stat='x',kind='flat',value=-50})
  eq(modifiers.value(3,neg,'x'),0)
 end)
@@ -124,7 +122,7 @@ test('weapon instance independence',function()
  modifiers.add(s.weapons[1].mods,{stat='damage',kind='flat',value=100})
  close(weapons.damage(s,s.weapons[1]),112); close(weapons.damage(s,s.weapons[2]),12)
  s.weapons[1].timer=5; eq(s.weapons[2].timer,0)
- local s2=sim.new(1); s2.weapons[1].timer=9; eq(sim.new(2).weapons[1].timer,0)
+ local s3,s4=sim.new(1),sim.new(1); s3.weapons[1].timer=9; eq(s4.weapons[1].timer,0)
 end)
 test('weapon cooldown behavior',function()
  local s=sim.new(); s.enemies={}
@@ -178,6 +176,14 @@ test('poison ticks and expires',function()
  for i=1,12 do status_effects.update(s,0.25) end
  eq(e.hp,84); eq(e.statuses.poison,nil)
 end)
+test('burn ticks at half second interval',function()
+ local s=sim.new(); local e={id=1,x=10,y=0,hp=100,xp=4}; s.enemies={e}
+ status_effects.apply(s,e,'burn')
+ for i=1,2 do status_effects.update(s,0.25) end; close(e.hp,98.5)
+ for i=1,4 do status_effects.update(s,0.25) end; close(e.hp,95.5)
+ for i=1,6 do status_effects.update(s,0.25) end
+ close(e.hp,91); eq(e.statuses.burn,nil)
+end)
 test('poison stacking limit and refresh',function()
  local s=sim.new(); local e={id=1,x=10,y=0,hp=100,xp=4}; s.enemies={e}
  for i=1,7 do status_effects.apply(s,e,'poison') end
@@ -221,5 +227,9 @@ test('status effects inside a simulation step',function()
  status_effects.apply(s,e,'poison')
  sim.step(s,0,0); close(e.hp,88)
  sim.step(s,0,0); sim.step(s,0,0); sim.step(s,0,0); close(e.hp,86)
+end)
+test('dead enemies do not act',function()
+ local s=sim.new(); local e={id=1,x=1,y=0,hp=1,speed=1.5,damage=50,xp=4,cooldown=0,statuses={},mods=modifiers.new(),resist={}}; s.enemies={e}
+ sim.step(s,0,0); eq(e.hp<=0,true); eq(s.player.hp,100); eq(s.kills,1)
 end)
 print(count..' tests passed')
