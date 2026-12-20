@@ -41,7 +41,7 @@ survivor-lab/
 │   ├── progression.lua      XP, levels and the four basic upgrades
 │   └── simulation.lua       run state and tick orchestration
 └── tests/
-    └── run.lua              test suite (32 tests)
+    └── run.lua              test suite (37 tests)
 ```
 
 ## Module responsibilities and dependencies
@@ -79,7 +79,7 @@ All loops over enemies, weapons, status effects and modifiers use array or list 
 - The arena is a square from -30 to 30. The player moves up to speed × dt per step, clamped to the arena.
 - The player starts with Bolt. All owned weapons fire automatically.
 - Enemies chase the player and hit in melee when close, on a one-second cooldown. Damage to the player is `max(1, damage - armor)`.
-- XP from kills raises the level. Each level picks an upgrade with the deterministic chooser (`sim.new(seed, choose)` accepts your own).
+- XP from kills raises the level. Each level picks an upgrade with the deterministic chooser (`sim.new(seed, choose)` accepts your own). The health upgrade adds 15 to base max health, then heals 25 and caps current health at the calculated max health (modifiers included).
 - The Boss spawns once at 540 seconds.
 
 ## Weapon rules
@@ -145,7 +145,7 @@ Run from the `survivor-lab` folder:
 lua tests/run.lua
 ```
 
-The suite keeps the 9 original tests unchanged and adds 25 tests for the RNG state, event removal, nested event order, the event loop guard, full-state determinism, state isolation, modifier order, conditions, removal and expiry, player stats, weapon independence, cooldowns, targeting, Bolt and Blast damage, damage order, acquisition order, and status stacking, refresh, Poison and Burn ticks, modifiers, resistance, processing order, integration in a step, and dead enemies not acting.
+The suite keeps the 9 original tests unchanged and adds 28 tests for the RNG state, event removal, nested event order, the event loop guard, full-state determinism, state isolation, modifier order, conditions, removal and expiry, player stats, weapon independence, cooldowns, targeting, Bolt and Blast damage, damage order, acquisition order, and status stacking, refresh, Poison and Burn ticks, expiry with large steps, modifiers, resistance, processing order, integration in a step, dead enemies not acting, temporary weapon modifier expiry, and the health upgrade with modifiers.
 
 Tested with Lua 5.1, Lua 5.5.1 and LuaJIT 2.1. Lua 5.4 was not installed on the development machine.
 

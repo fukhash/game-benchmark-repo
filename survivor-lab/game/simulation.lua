@@ -36,6 +36,7 @@ function M.step(s,x,y)
   s.time=s.time+dt
   player.move(s.player,x or 0,y or 0,dt,s.config.arena)
   modifiers.expire(s.player.mods,s.time)
+  for i=1,#s.weapons do modifiers.expire(s.weapons[i].mods,s.time) end
   s.spawn_timer=s.spawn_timer-dt
   if s.spawn_timer<=0 and s.time<s.config.duration then
     enemies.spawn(s,false)

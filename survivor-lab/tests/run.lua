@@ -232,4 +232,30 @@ test('dead enemies do not act',function()
  local s=sim.new(); local e={id=1,x=1,y=0,hp=1,speed=1.5,damage=50,xp=4,cooldown=0,statuses={},mods=modifiers.new(),resist={}}; s.enemies={e}
  sim.step(s,0,0); eq(e.hp<=0,true); eq(s.player.hp,100); eq(s.kills,1)
 end)
+test('periodic damage stops at expiry with large step',function()
+ local s=sim.new(); local e={id=1,x=10,y=0,hp=100,xp=4}; s.enemies={e}
+ status_effects.apply(s,e,'poison')
+ status_effects.update(s,5)
+ eq(e.hp,92); eq(e.statuses.poison,nil)
+end)
+test('temporary weapon modifiers expire',function()
+ local s=sim.new(); local w=s.weapons[1]
+ modifiers.add(w.mods,{stat='damage',kind='flat',value=100},1)
+ modifiers.add(w.mods,{stat='damage',kind='flat',value=1})
+ close(weapons.damage(s,w),113)
+ local other=sim.new(); modifiers.add(other.weapons[1].mods,{stat='damage',kind='flat',value=5},1)
+ for i=1,3 do sim.step(s,0,0) end
+ close(weapons.damage(s,w),113)
+ sim.step(s,0,0)
+ close(weapons.damage(s,w),13)
+ for i=1,4 do sim.step(other,0,0) end
+ close(weapons.damage(other,other.weapons[1]),12)
+end)
+test('health upgrade uses effective max hp',function()
+ local s=sim.new(); local pl=s.player
+ modifiers.add(pl.mods,{stat='max_hp',kind='flat',value=25})
+ pl.hp=120
+ prog.upgrade(s,'health')
+ eq(pl.max_hp,115); eq(pl.hp,140); eq(p.stat(pl,'max_hp'),140)
+end)
 print(count..' tests passed')

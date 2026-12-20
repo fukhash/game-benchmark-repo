@@ -22,10 +22,11 @@ function M.apply(s,e,name)
   if res<=0 then return false end
   prepare(e)
   local st=e.statuses[name]
-  if not st then st={stacks=0,remaining=0,age=0,next_tick=0,mod=nil}; e.statuses[name]=st end
+  if not st then st={stacks=0,remaining=0,age=0,next_tick=0,duration=0,mod=nil}; e.statuses[name]=st end
   local limit=cfg.max_stacks or 1
   if st.stacks<limit then st.stacks=st.stacks+1 end
-  st.remaining=cfg.duration*res
+  st.duration=cfg.duration*res
+  st.remaining=st.duration
   st.age=0
   st.next_tick=cfg.tick_interval or 0
   if name=='slow' or name=='vulnerability' then
@@ -55,7 +56,7 @@ function M.update(s,dt)
           local res=M.resistance(e,name)
           st.age=st.age+dt
           if PERIODIC[name] and cfg.tick_interval and cfg.tick_interval>0 then
-            while st.age>=st.next_tick do
+            while st.age>=st.next_tick and st.next_tick<=st.duration do
               e.hp=e.hp-cfg.damage_per_stack*st.stacks*res
               st.next_tick=st.next_tick+cfg.tick_interval
             end
